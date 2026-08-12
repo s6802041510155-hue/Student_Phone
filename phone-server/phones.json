@@ -3,7 +3,7 @@
     {
       "name": "Steve Davis",
       "sect": "CED",
-      "tel": "088-886-9845",
+      "tel": "088-886-9845คต",
       "id": "MfxT-wU6kf4"
     },
     {
@@ -23,6 +23,24 @@
       "name": "Nene Royal",
       "sect": "CED",
       "tel": "087-985-3542"
+    },
+    {
+      "name": "sada",
+      "sect": "TCT",
+      "tel": "1234",
+      "id": "h-HShSO3Yzc"
+    },
+    {
+      "name": "PP",
+      "sect": "TCT",
+      "tel": "123",
+      "id": "MeUm0lVvqcM"
+    },
+    {
+      "name": "waranya",
+      "sect": "TCT",
+      "tel": "012345",
+      "id": "VGkccXDV41w"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
