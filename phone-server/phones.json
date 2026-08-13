@@ -19,18 +19,6 @@
       "id": "E66dcvN4Q7Y"
     },
     {
-      "id": "VatAdjDSg1Q",
-      "name": "Nene Royal",
-      "sect": "CED",
-      "tel": "087-985-3542"
-    },
-    {
-      "name": "sada",
-      "sect": "TCT",
-      "tel": "1234",
-      "id": "h-HShSO3Yzc"
-    },
-    {
       "name": "PP",
       "sect": "TCT",
       "tel": "123",
@@ -41,6 +29,12 @@
       "sect": "TCT",
       "tel": "012345",
       "id": "VGkccXDV41w"
+    },
+    {
+      "name": "assdd",
+      "sect": "TCT",
+      "tel": "12234",
+      "id": "rF74xoCCvDU"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

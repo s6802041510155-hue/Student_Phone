@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Platform,
   RefreshControl,
   SafeAreaView,
   StyleSheet,
@@ -49,11 +50,11 @@ export default function Index() {
     }
   }, []);
 
-  // Reload every time this screen gets focus
+  // Reload data whenever this screen gets focus
   useFocusEffect(
     useCallback(() => {
       getData();
-    }, [getData])
+    }, [getData]),
   );
 
   // =========================
@@ -66,34 +67,53 @@ export default function Index() {
       console.log("DELETE SUCCESS:", id);
 
       setData((oldData) =>
-        oldData.filter((item) => String(item.id) !== String(id))
+        oldData.filter((item) => String(item.id) !== String(id)),
       );
+
+      // Alert after successful deletion
+      if (Platform.OS !== "web") {
+        Alert.alert("Deleted", "The contact has been deleted successfully.");
+      }
     } catch (error) {
       console.log("DELETE ERROR:", error);
 
-      Alert.alert(
-        "Unable to Delete",
-        "The contact could not be deleted. Please try again."
-      );
+      if (Platform.OS === "web") {
+        window.alert("Unable to delete this contact.");
+      } else {
+        Alert.alert("Delete Failed", "Unable to delete this contact.");
+      }
     }
   };
 
+  // =========================
+  // DELETE CONFIRMATION
+  // =========================
   const confirmDelete = (item: Phone) => {
-    Alert.alert(
-      "Delete Contact",
-      `Are you sure you want to delete ${item.name}?`,
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: () => deletePhone(item.id),
-        },
-      ]
-    );
+    const message = `Are you sure you want to delete ${item.name}?`;
+
+    // Web
+    if (Platform.OS === "web") {
+      const confirmed = window.confirm(message);
+
+      if (confirmed) {
+        deletePhone(item.id);
+      }
+
+      return;
+    }
+
+    // Android / iOS
+    Alert.alert("Delete Contact", message, [
+      {
+        text: "Cancel",
+        style: "cancel",
+      },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => deletePhone(item.id),
+      },
+    ]);
   };
 
   // =========================
@@ -110,10 +130,13 @@ export default function Index() {
       (item) =>
         item.name.toLowerCase().includes(keyword) ||
         item.sect.toLowerCase().includes(keyword) ||
-        item.tel.toLowerCase().includes(keyword)
+        item.tel.toLowerCase().includes(keyword),
     );
   }, [data, search]);
 
+  // =========================
+  // AVATAR COLOR
+  // =========================
   const getAvatarColors = (sect: string) => {
     if (sect.toUpperCase() === "TCT") {
       return ["#C776F5", "#8B5CF6"] as const;
@@ -127,6 +150,7 @@ export default function Index() {
       {/* ========================= */}
       {/* GRADIENT HEADER */}
       {/* ========================= */}
+
       <LinearGradient
         colors={["#FFB4CC", "#E9C6F5", "#C9DBFF"]}
         start={{ x: 0, y: 0 }}
@@ -135,7 +159,9 @@ export default function Index() {
       >
         {/* Decorative dots */}
         <View style={styles.dots}>
-          {Array.from({ length: 9 }).map((_, index) => (
+          {Array.from({
+            length: 9,
+          }).map((_, index) => (
             <View key={index} style={styles.dot} />
           ))}
         </View>
@@ -146,22 +172,25 @@ export default function Index() {
 
             <Text style={styles.title}>Student Phones</Text>
 
-            <Text style={styles.subtitle}>
-              Student contact directory
-            </Text>
+            <Text style={styles.subtitle}>Student contact directory</Text>
           </View>
 
+          {/* ADD BUTTON */}
           <TouchableOpacity
             style={styles.addButton}
             onPress={() => router.push("/addPhone")}
             activeOpacity={0.85}
           >
             <Text style={styles.addPlus}>＋</Text>
+
             <Text style={styles.addText}>Add</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Search */}
+        {/* ========================= */}
+        {/* SEARCH */}
+        {/* ========================= */}
+
         <View style={styles.searchContainer}>
           <Text style={styles.searchIcon}>⌕</Text>
 
@@ -192,25 +221,25 @@ export default function Index() {
       {/* ========================= */}
       {/* CONTENT */}
       {/* ========================= */}
+
       <View style={styles.content}>
         <View style={styles.countBadge}>
           <Text style={styles.countIcon}>♙</Text>
+
           <Text style={styles.countText}>
             {data.length} {data.length === 1 ? "contact" : "contacts"}
           </Text>
         </View>
 
-        {/* Loading */}
+        {/* ========================= */}
+        {/* LOADING */}
+        {/* ========================= */}
+
         {loading ? (
           <View style={styles.center}>
-            <ActivityIndicator
-              size="large"
-              color="#FF4F8B"
-            />
+            <ActivityIndicator size="large" color="#FF4F8B" />
 
-            <Text style={styles.loadingText}>
-              Loading contacts...
-            </Text>
+            <Text style={styles.loadingText}>Loading contacts...</Text>
           </View>
         ) : (
           <FlatList
@@ -233,13 +262,22 @@ export default function Index() {
                 colors={["#FF4F8B"]}
               />
             }
+            // =========================
+            // CONTACT CARD
+            // =========================
             renderItem={({ item }) => (
               <View style={styles.card}>
-                {/* Avatar */}
+                {/* AVATAR */}
                 <LinearGradient
                   colors={getAvatarColors(item.sect)}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
+                  start={{
+                    x: 0,
+                    y: 0,
+                  }}
+                  end={{
+                    x: 1,
+                    y: 1,
+                  }}
                   style={styles.avatar}
                 >
                   <Text style={styles.avatarText}>
@@ -247,15 +285,15 @@ export default function Index() {
                   </Text>
                 </LinearGradient>
 
-                {/* Contact information */}
+                {/* CONTACT INFORMATION */}
                 <View style={styles.cardContent}>
-                  <Text style={styles.name}>
-                    {item.name}
-                  </Text>
+                  <Text style={styles.name}>{item.name}</Text>
 
+                  {/* SECTION */}
                   <View
                     style={[
                       styles.sectionBadge,
+
                       item.sect.toUpperCase() === "TCT"
                         ? styles.tctBadge
                         : styles.cedBadge,
@@ -264,6 +302,7 @@ export default function Index() {
                     <Text
                       style={[
                         styles.sectionText,
+
                         item.sect.toUpperCase() === "TCT"
                           ? styles.tctText
                           : styles.cedText,
@@ -273,10 +312,12 @@ export default function Index() {
                     </Text>
                   </View>
 
+                  {/* PHONE */}
                   <View style={styles.phoneRow}>
                     <Text
                       style={[
                         styles.phoneIcon,
+
                         item.sect.toUpperCase() === "TCT"
                           ? styles.phonePurple
                           : styles.phonePink,
@@ -285,17 +326,20 @@ export default function Index() {
                       ☎
                     </Text>
 
-                    <Text style={styles.phoneText}>
-                      {item.tel}
-                    </Text>
+                    <Text style={styles.phoneText}>{item.tel}</Text>
                   </View>
                 </View>
 
-                {/* Actions */}
+                {/* ========================= */}
+                {/* ACTION BUTTONS */}
+                {/* ========================= */}
+
                 <View style={styles.actionContainer}>
+                  {/* EDIT */}
                   <TouchableOpacity
                     style={[
                       styles.actionButton,
+
                       item.sect.toUpperCase() === "TCT"
                         ? styles.editPurple
                         : styles.editPink,
@@ -303,6 +347,7 @@ export default function Index() {
                     onPress={() =>
                       router.push({
                         pathname: "/editPhone",
+
                         params: {
                           id: String(item.id),
                           name: item.name,
@@ -316,6 +361,7 @@ export default function Index() {
                     <Text
                       style={[
                         styles.actionIcon,
+
                         item.sect.toUpperCase() === "TCT"
                           ? styles.actionPurpleText
                           : styles.actionPinkText,
@@ -325,18 +371,20 @@ export default function Index() {
                     </Text>
                   </TouchableOpacity>
 
+                  {/* DELETE */}
                   <TouchableOpacity
                     style={styles.deleteButton}
                     onPress={() => confirmDelete(item)}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.deleteIcon}>
-                      🗑
-                    </Text>
+                    <Text style={styles.deleteIcon}>🗑</Text>
                   </TouchableOpacity>
                 </View>
               </View>
             )}
+            // =========================
+            // EMPTY STATE
+            // =========================
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
                 <LinearGradient
@@ -347,9 +395,7 @@ export default function Index() {
                 </LinearGradient>
 
                 <Text style={styles.emptyTitle}>
-                  {search
-                    ? "No matching contacts"
-                    : "No contacts yet"}
+                  {search ? "No matching contacts" : "No contacts yet"}
                 </Text>
 
                 <Text style={styles.emptySubtitle}>
@@ -366,6 +412,10 @@ export default function Index() {
   );
 }
 
+// =========================
+// STYLES
+// =========================
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -375,29 +425,38 @@ const styles = StyleSheet.create({
   // =========================
   // HEADER
   // =========================
+
   header: {
     paddingHorizontal: 22,
     paddingTop: 24,
     paddingBottom: 32,
+
     borderBottomLeftRadius: 38,
     borderBottomRightRadius: 38,
+
     overflow: "hidden",
   },
 
   dots: {
     position: "absolute",
+
     right: 28,
     top: 24,
+
     width: 44,
+
     flexDirection: "row",
     flexWrap: "wrap",
+
     gap: 7,
   },
 
   dot: {
     width: 4,
     height: 4,
+
     borderRadius: 2,
+
     backgroundColor: "rgba(255,255,255,0.9)",
   },
 
@@ -412,174 +471,261 @@ const styles = StyleSheet.create({
 
   hello: {
     fontSize: 15,
+
     color: "#FF4F8B",
+
     fontWeight: "800",
+
     marginBottom: 4,
   },
 
   title: {
     fontSize: 30,
+
     fontWeight: "900",
+
     color: "#1C1C2E",
+
     letterSpacing: -0.7,
   },
 
   subtitle: {
     fontSize: 13,
+
     color: "#66667A",
+
     fontWeight: "500",
+
     marginTop: 4,
   },
+
+  // =========================
+  // ADD BUTTON
+  // =========================
 
   addButton: {
     width: 62,
     height: 72,
+
     borderRadius: 18,
+
     backgroundColor: "#FFFFFF",
+
     justifyContent: "center",
     alignItems: "center",
   },
 
   addPlus: {
     fontSize: 25,
+
     color: "#FF4F8B",
+
     fontWeight: "500",
+
     lineHeight: 27,
   },
 
   addText: {
     fontSize: 12,
+
     color: "#FF4F8B",
+
     fontWeight: "800",
+
     marginTop: 1,
   },
 
   // =========================
   // SEARCH
   // =========================
+
   searchContainer: {
     height: 54,
+
     marginTop: 22,
+
     backgroundColor: "#FFFFFF",
+
     borderRadius: 18,
+
     flexDirection: "row",
+
     alignItems: "center",
+
     paddingHorizontal: 15,
+
     gap: 10,
   },
 
   searchIcon: {
     fontSize: 24,
+
     color: "#818093",
+
     width: 24,
+
     textAlign: "center",
   },
 
   searchInput: {
     flex: 1,
+
     height: "100%",
+
     fontSize: 14,
+
     color: "#242435",
   },
 
   clearButton: {
     width: 29,
     height: 29,
+
     borderRadius: 14.5,
+
     backgroundColor: "#FF4F8B",
+
     alignItems: "center",
     justifyContent: "center",
   },
 
   clearText: {
     color: "#FFFFFF",
+
     fontSize: 20,
+
     lineHeight: 21,
   },
 
   filterBadge: {
     width: 31,
     height: 31,
+
     borderRadius: 11,
+
     backgroundColor: "#FFF0F6",
+
     alignItems: "center",
     justifyContent: "center",
   },
 
   filterText: {
     fontSize: 18,
+
     color: "#FF4F8B",
+
     fontWeight: "800",
-    transform: [{ rotate: "90deg" }],
+
+    transform: [
+      {
+        rotate: "90deg",
+      },
+    ],
   },
 
   // =========================
   // CONTENT
   // =========================
+
   content: {
     flex: 1,
+
     paddingHorizontal: 18,
+
     paddingTop: 14,
   },
 
   countBadge: {
     alignSelf: "flex-start",
+
     flexDirection: "row",
+
     alignItems: "center",
+
     gap: 6,
+
     backgroundColor: "#FFFFFF",
+
     paddingVertical: 7,
     paddingHorizontal: 12,
+
     borderRadius: 999,
+
     marginBottom: 10,
+
     borderWidth: 1,
     borderColor: "#EEEEF5",
   },
 
   countIcon: {
     fontSize: 15,
+
     color: "#8B5CF6",
   },
 
   countText: {
     fontSize: 12,
+
     fontWeight: "800",
+
     color: "#626276",
   },
 
   // =========================
   // LIST
   // =========================
+
   listContainer: {
     paddingBottom: 28,
+
     gap: 10,
   },
 
   card: {
     minHeight: 108,
+
     backgroundColor: "#FFFFFF",
+
     borderRadius: 20,
+
     borderWidth: 1,
+
     borderColor: "#ECECF3",
+
     padding: 14,
+
     flexDirection: "row",
+
     alignItems: "center",
   },
+
+  // =========================
+  // AVATAR
+  // =========================
 
   avatar: {
     width: 58,
     height: 58,
+
     borderRadius: 29,
+
     justifyContent: "center",
     alignItems: "center",
+
     marginRight: 14,
   },
 
   avatarText: {
     fontSize: 23,
+
     fontWeight: "900",
+
     color: "#FFFFFF",
   },
+
+  // =========================
+  // CONTACT
+  // =========================
 
   cardContent: {
     flex: 1,
@@ -587,15 +733,20 @@ const styles = StyleSheet.create({
 
   name: {
     fontSize: 16,
+
     fontWeight: "800",
+
     color: "#1C1C2E",
   },
 
   sectionBadge: {
     alignSelf: "flex-start",
+
     marginTop: 5,
+
     paddingHorizontal: 9,
     paddingVertical: 3,
+
     borderRadius: 999,
   },
 
@@ -609,6 +760,7 @@ const styles = StyleSheet.create({
 
   sectionText: {
     fontSize: 11,
+
     fontWeight: "900",
   },
 
@@ -622,8 +774,11 @@ const styles = StyleSheet.create({
 
   phoneRow: {
     flexDirection: "row",
+
     alignItems: "center",
+
     gap: 6,
+
     marginTop: 7,
   },
 
@@ -641,13 +796,16 @@ const styles = StyleSheet.create({
 
   phoneText: {
     fontSize: 13,
+
     color: "#66667B",
+
     fontWeight: "500",
   },
 
   // =========================
   // ACTIONS
   // =========================
+
   actionContainer: {
     gap: 8,
   },
@@ -655,7 +813,9 @@ const styles = StyleSheet.create({
   actionButton: {
     width: 40,
     height: 36,
+
     borderRadius: 12,
+
     alignItems: "center",
     justifyContent: "center",
   },
@@ -670,6 +830,7 @@ const styles = StyleSheet.create({
 
   actionIcon: {
     fontSize: 20,
+
     fontWeight: "900",
   },
 
@@ -684,8 +845,11 @@ const styles = StyleSheet.create({
   deleteButton: {
     width: 40,
     height: 36,
+
     borderRadius: 12,
+
     backgroundColor: "#FFF1F3",
+
     alignItems: "center",
     justifyContent: "center",
   },
@@ -695,20 +859,30 @@ const styles = StyleSheet.create({
   },
 
   // =========================
-  // LOADING / EMPTY
+  // LOADING
   // =========================
+
   center: {
     flex: 1,
+
     justifyContent: "center",
+
     alignItems: "center",
   },
 
   loadingText: {
     marginTop: 10,
+
     color: "#85859A",
+
     fontSize: 13,
+
     fontWeight: "500",
   },
+
+  // =========================
+  // EMPTY
+  // =========================
 
   emptyList: {
     flexGrow: 1,
@@ -716,37 +890,51 @@ const styles = StyleSheet.create({
 
   emptyContainer: {
     flex: 1,
+
     justifyContent: "center",
+
     alignItems: "center",
+
     paddingHorizontal: 30,
+
     paddingBottom: 80,
   },
 
   emptyIconCircle: {
     width: 84,
     height: 84,
+
     borderRadius: 30,
+
     justifyContent: "center",
     alignItems: "center",
   },
 
   emptyIcon: {
     fontSize: 27,
+
     color: "#8B5CF6",
   },
 
   emptyTitle: {
     fontSize: 17,
+
     fontWeight: "800",
+
     color: "#242435",
+
     marginTop: 16,
   },
 
   emptySubtitle: {
     fontSize: 13,
+
     color: "#8C8B9D",
+
     marginTop: 6,
+
     lineHeight: 19,
+
     textAlign: "center",
   },
 });
